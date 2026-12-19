@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="MoneyWise — a pocket money and savings tracker for students. Log pocket money and expenses, see spending by category, and track progress towards a savings goal.">
+<title>MoneyWise · Pocket Money &amp; Savings Tracker</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💸</text></svg>">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e1526; --card:#171f35; --card2:#1d2742; --line:#2a3654;
+  --ink:#e8edf7; --muted:#93a0bd; --green:#2dd4a7; --red:#ff6b81;
+  --blue:#5b8cff; --amber:#fbbf24; --violet:#a78bfa; --cyan:#38bdf8;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',sans-serif;
+  min-height:100vh; padding-bottom:2.5rem;
+}
+h1,h2,h3,h4,h5,h6{font-weight:700}
+a{color:var(--cyan);text-decoration:none}
+.app-shell{max-width:1200px;margin:0 auto;padding:0 1rem}
+
+/* ---------- top bar ---------- */
+.topbar{
+  background:linear-gradient(135deg,#152038 0%,#1b2a4d 100%);
+  border-bottom:1px solid var(--line); padding:.8rem 0;
+}
+.brand{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.brand .logo{
+  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--green),var(--cyan));font-size:1.35rem;flex:0 0 auto;
+}
+.brand h1{font-size:1.25rem;margin:0;letter-spacing:.3px}
+.brand .sub{font-size:.78rem;color:var(--muted);margin:0}
+
+/* ---------- cards & generic ---------- */
+.cardx{
+  background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:1rem 1.1rem; height:100%;
+}
+.cardx h2{font-size:1rem;margin:0 0 .15rem;display:flex;align-items:center;gap:.45rem}
+.cardx .hint{font-size:.75rem;color:var(--muted);margin:0 0 .75rem}
+.section-title{
+  display:flex;align-items:center;gap:.5rem;font-size:1.05rem;margin:1.6rem 0 .8rem;
+}
+.section-title i{color:var(--green)}
+
+/* ---------- stat tiles ---------- */
+.stat .big{font-size:1.55rem;font-weight:800;line-height:1.2}
+.stat .lbl{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.stat .ico{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:1.05rem}
+.t-green{color:var(--green)} .t-red{color:var(--red)} .t-blue{color:var(--blue)} .t-amber{color:var(--amber)}
+.bg-soft-green{background:rgba(45,212,167,.14);color:var(--green)}
+.bg-soft-red{background:rgba(255,107,129,.14);color:var(--red)}
+.bg-soft-blue{background:rgba(91,140,255,.16);color:var(--blue)}
+.bg-soft-amber{background:rgba(251,191,36,.16);color:var(--amber)}
+.bg-soft-violet{background:rgba(167,139,250,.16);color:var(--violet)}
+
+/* ---------- forms ---------- */
+.form-label{font-size:.78rem;font-weight:600;color:var(--muted);margin-bottom:.25rem;text-transform:uppercase;letter-spacing:.4px}
+.form-control,.form-select{
+  background:var(--card2); border:1px solid var(--line); color:var(--ink);
+  border-radius:10px; font-size:.95rem;
+}
+.form-control:focus,.form-select:focus{
+  background:var(--card2);color:var(--ink);border-color:var(--blue);
+  box-shadow:0 0 0 .2rem rgba(91,140,255,.18);
+}
+.form-control::placeholder{color:#5f6d8c}
+.form-select option{background:var(--card2);color:var(--ink)}
+.input-group-text{background:#232f52;border:1px solid var(--line);color:var(--muted)}
+#formMsg{font-size:.85rem}
+.btn-green{background:var(--green);border:none;color:#06281f;font-weight:700}
+.btn-green:hover{background:#26c298;color:#06281f}
+.btn-outline-line{border:1px solid var(--line);color:var(--muted);background:transparent}
+.btn-outline-line:hover{border-color:var(--cyan);color:var(--cyan);background:rgba(56,189,248,.06)}
+.btn-blue{background:var(--blue);border:none;color:#fff;font-weight:600}
+.btn-blue:hover{background:#4a7def;color:#fff}
+.radio-money{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.radio-money input{display:none}
+.radio-money label{
+  border:1.5px solid var(--line);border-radius:10px;padding:.55rem;text-align:center;
+  cursor:pointer;font-weight:600;font-size:.9rem;color:var(--muted);transition:all .15s;
+}
+.radio-money input[value="in"]:checked + label{border-color:var(--green);color:var(--green);background:rgba(45,212,167,.1)}
+.radio-money input[value="out"]:checked + label{border-color:var(--red);color:var(--red);background:rgba(255,107,129,.1)}
+.cat-chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.4rem}
+.cat-chip{
+  font-size:.72rem;padding:.2rem .55rem;border-radius:99px;cursor:pointer;
+  border:1px solid var(--line);color:var(--muted);transition:all .12s;
+}
+.cat-chip:hover{border-color:var(--cyan)}
+.cat-chip.active{border-color:var(--blue);color:var(--blue);background:rgba(91,140,255,.12)}
+
+/* ---------- alerts ---------- */
+.alertx{border-radius:12px;padding:.7rem .9rem;font-size:.88rem;display:flex;gap:.6rem;align-items:flex-start;border:1px solid}
+.alertx i{margin-top:.1rem}
+.alertx .t{font-weight:700;display:block;margin-bottom:.1rem}
+.a-tip{background:rgba(91,140,255,.1);border-color:rgba(91,140,255,.45);color:#bcd0ff}
+.a-warn{background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.45);color:#ffe1a1}
+.a-bad{background:rgba(255,107,129,.1);border-color:rgba(255,107,129,.5);color:#ffc4cc}
+.a-good{background:rgba(45,212,167,.1);border-color:rgba(45,212,167,.45);color:#b7f2e2}
+
+/* ---------- progress ---------- */
+.progress{height:14px;background:#101a30;border-radius:99px;overflow:hidden}
+.progress-bar{transition:width .5s}
+.goal-badge{position:absolute;top:-8px;right:-4px;font-size:.68rem;background:var(--amber);color:#3d2b00;border-radius:99px;padding:.1rem .45rem;font-weight:800}
+
+/* ---------- table ---------- */
+.tablex{width:100%;border-collapse:separate;border-spacing:0 .45rem;font-size:.88rem}
+.tablex thead th{
+  font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);
+  padding:.3rem .7rem;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.tablex td{background:var(--card2);padding:.55rem .7rem;vertical-align:middle}
+.tablex tbody tr td:first-child{border-radius:10px 0 0 10px}
+.tablex tbody tr td:last-child{border-radius:0 10px 10px 0}
+.pill{display:inline-flex;align-items:center;gap:.3rem;font-size:.72rem;font-weight:700;border-radius:99px;padding:.18rem .6rem}
+.pill-in{background:rgba(45,212,167,.15);color:var(--green)}
+.pill-out{background:rgba(255,107,129,.15);color:var(--red)}
+.note-cell{color:var(--muted);font-size:.8rem;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.act-btn{
+  background:transparent;border:1px solid var(--line);color:var(--muted);
+  width:30px;height:30px;border-radius:8px;display:inline-grid;place-items:center;
+}
+.act-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.act-btn.del:hover{border-color:var(--red);color:var(--red)}
+.row-date{white-space:nowrap;font-weight:600}
+.daychip{font-size:.68rem;color:var(--muted);display:block}
+
+/* ---------- history rows (mobile) ---------- */
+@media (max-width:767px){
+  .tablex thead{display:none}
+  .tablex,.tablex tbody,.tablex tr,.tablex td{display:block;width:100%}
+  .tablex tbody tr{margin-bottom:.55rem;background:var(--card2);border-radius:12px;overflow:hidden}
+  .tablex tbody tr td{border-radius:0;border-bottom:1px solid rgba(42,54,84,.5);padding:.5rem .8rem}
+  .tablex tbody tr td:last-child{border-bottom:none}
+  .row-amount{font-size:1.02rem;font-weight:800}
+  .row-actions{text-align:right}
+  .row-actions .act-btn{width:36px;height:36px;margin-left:.4rem}
+}
+
+/* ---------- filters ---------- */
+.fbar{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr auto;gap:.6rem;align-items:end}
+@media (max-width:991px){.fbar{grid-template-columns:1fr 1fr}}
+@media (max-width:575px){.fbar{grid-template-columns:1fr}}
+.chip-row{display:flex;flex-wrap:wrap;gap:.4rem}
+.fchip{
+  font-size:.75rem;font-weight:600;padding:.25rem .7rem;border-radius:99px;cursor:pointer;
+  border:1px solid var(--line);color:var(--muted);background:var(--card);
+}
+.fchip.active{border-color:var(--green);color:var(--green);background:rgba(45,212,167,.1)}
+
+/* ---------- badges ---------- */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.6rem}
+.badge-tile{
+  border:1px solid var(--line);border-radius:14px;padding:.7rem;text-align:center;
+  background:var(--card2);opacity:.28;transition:opacity .3s;
+}
+.badge-tile.earned{opacity:1;border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.07)}
+.badge-tile .em{font-size:1.5rem}
+.badge-tile .nm{font-size:.8rem;font-weight:700;margin-top:.15rem}
+.badge-tile .ds{font-size:.68rem;color:var(--muted)}
+
+/* ---------- misc ---------- */
+.modal-content{background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--ink)}
+.modal-header,.modal-footer{border-color:var(--line)}
+#coachBody p{font-size:.88rem;margin-bottom:.5rem}
+.footnote{text-align:center;color:var(--muted);font-size:.75rem;margin-top:2rem}
+.legend-dot{width:10px;height:10px;border-radius:99px;display:inline-block;margin-right:5px}
+.chart-wrap{position:relative}
+.empty-note{color:var(--muted);font-size:.85rem;text-align:center;padding:1.2rem 0}
+.toast-container{z-index:2000}
+.offcanvas{background:var(--card);color:var(--ink);border-left:1px solid var(--line)}
+.offcanvas .form-control,.offcanvas .form-select{background:var(--card2)}
+@media print{.topbar,.btn,.act-btn,.offcanvas{display:none!important}body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+
+<!-- ======================= TOP BAR ======================= -->
+<header class="topbar">
+  <div class="container-fluid app-shell d-flex align-items-center justify-content-between gap-2">
+    <div class="brand">
+      <div class="logo">💸</div>
+      <div>
+        <h1>MoneyWise</h1>
+        <p class="sub">Pocket money &amp; savings tracker for students</p>
+      </div>
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-line btn-sm d-none d-md-inline-flex align-items-center gap-1" onclick="openCoach()">
+        <i class="bi bi-robot"></i> Money Coach
+      </button>
+      <button class="btn btn-green btn-sm d-flex align-items-center gap-1" onclick="openEntryForm()">
+        <i class="bi bi-plus-lg"></i> <span class="d-none d-sm-inline">Add entry</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="app-shell">
+
+<!-- ======================= ALERTS ======================= -->
+<section aria-label="Smart alerts" id="alertsBox" class="mt-3 d-grid gap-2"></section>
+
+<!-- ======================= DASHBOARD ======================= -->
+<h2 class="section-title"><i class="bi bi-speedometer2"></i> Dashboard</h2>
+<div class="row g-3">
+  <div class="col-6 col-lg-3">
+    <div class="cardx stat d-flex align-items-center gap-3">
+      <div class="ico bg-soft-green"><i class="bi bi-arrow-down-circle"></i></div>
+      <div><div class="big t-green" id="statIn">₹0</div><div class="lbl">Received</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="cardx stat d-flex align-items-center gap-3">
+      <div class="ico bg-soft-red"><i class="bi bi-arrow-up-circle"></i></div>
+      <div><div class="big t-red" id="statOut">₹0</div><div class="lbl">Spent</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="cardx stat d-flex align-items-center gap-3">
+      <div class="ico bg-soft-blue"><i class="bi bi-wallet2"></i></div>
+      <div><div class="big t-blue" id="statBal">₹0</div><div class="lbl">Balance</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="cardx stat d-flex align-items-center gap-3">
+      <div class="ico bg-soft-violet"><i class="bi bi-graph-up-arrow"></i></div>
+      <div><div class="big t-amber" id="statSaved">₹0</div><div class="lbl">Saved so far</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mt-1">
+  <!-- goal card -->
+  <div class="col-lg-5">
+    <div class="cardx">
+      <h2><i class="bi bi-bullseye t-amber"></i> Savings goal</h2>
+      <p class="hint">Set a target amount and date — MoneyWise plans the daily savings for you.</p>
+      <div id="goalView"></div>
+      <div class="row g-2 mt-3">
+        <div class="col-6">
+          <label class="form-label" for="goalAmt">Target amount (₹)</label>
+          <input type="number" id="goalAmt" class="form-control" min="1" step="1" placeholder="e.g. 2000">
+        </div>
+        <div class="col-6">
+          <label class="form-label" for="goalDate">Target date</label>
+          <input type="date" id="goalDate" class="form-control">
+        </div>
+        <div class="col-12 d-flex gap-2 mt-1">
+          <button class="btn btn-green flex-grow-1" onclick="saveGoal()"><i class="bi bi-check2"></i> Save goal</button>
+          <button class="btn btn-outline-line" onclick="clearGoal()" title="Remove goal">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- category chart -->
+  <div class="col-lg-4">
+    <div class="cardx">
+      <h2><i class="bi bi-pie-chart t-blue"></i> Spending by category</h2>
+      <p class="hint">Where your money goes, from your recorded expenses.</p>
+      <div class="chart-wrap"><canvas id="catChart" height="240"></canvas></div>
+      <div id="catLegend" class="mt-2 d-grid gap-1"></div>
+    </div>
+  </div>
+
+  <!-- weekly chart -->
+  <div class="col-lg-3">
+    <div class="cardx">
+      <h2><i class="bi bi-bar-chart t-cyan" style="color:#38bdf8"></i> This week</h2>
+      <p class="hint">Money in vs out, last 7 days (today + 6 before).</p>
+      <div class="chart-wrap"><canvas id="weekChart" height="240"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= BONUS: badges + streak + budget ======================= -->
+<div class="row g-3 mt-1">
+  <div class="col-lg-4">
+    <div class="cardx h-100">
+      <h2><i class="bi bi-fire t-red"></i> No-spend streak &amp; milestones</h2>
+      <p class="hint">Earn badges as you build good money habits.</p>
+      <div id="streakBox" class="mb-2"></div>
+      <div class="badges" id="badgesBox"></div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="cardx h-100">
+      <h2><i class="bi bi-calendar-check t-green"></i> Monthly budget</h2>
+      <p class="hint">Optional: cap your total spending for the current month.</p>
+      <div class="row g-2 align-items-end mb-3">
+        <div class="col-7 col-sm-5">
+          <label class="form-label" for="budgetIn">Budget for <span id="budgetMonth"></span> (₹)</label>
+          <input type="number" id="budgetIn" class="form-control" min="1" placeholder="e.g. 800">
+        </div>
+        <div class="col-5 col-sm-4">
+          <button class="btn btn-green w-100" onclick="saveBudget()">Set</button>
+        </div>
+      </div>
+      <div id="budgetView"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= HISTORY ======================= -->
+<h2 class="section-title"><i class="bi bi-clock-history"></i> History</h2>
+<div class="cardx">
+  <div class="fbar mb-2">
+    <div>
+      <label class="form-label" for="fSearch">Search notes</label>
+      <input id="fSearch" class="form-control" placeholder="Search by note or category…" oninput="renderHistory()">
+    </div>
+    <div>
+      <label class="form-label" for="fCat">Category</label>
+      <select id="fCat" class="form-select" onchange="renderHistory()"><option value="">All categories</option></select>
+    </div>
+    <div>
+      <label class="form-label" for="fFrom">From date</label>
+      <input type="date" id="fFrom" class="form-control" onchange="renderHistory()">
+    </div>
+    <div>
+      <label class="form-label" for="fTo">To date</label>
+      <input type="date" id="fTo" class="form-control" onchange="renderHistory()">
+    </div>
+    <div class="d-flex gap-2">
+      <button class="btn btn-outline-line" onclick="resetFilters()" title="Clear filters"><i class="bi bi-x-circle"></i></button>
+    </div>
+  </div>
+  <div class="chip-row mb-2">
+    <span class="fchip" onclick="quickFilter('all',this)">All time</span>
+    <span class="fchip" onclick="quickFilter('week',this)">This week</span>
+    <span class="fchip" onclick="quickFilter('month',this)">This month</span>
+    <span class="fchip" onclick="quickFilter('in',this)">Money in</span>
+    <span class="fchip" onclick="quickFilter('out',this)">Money out</span>
+  </div>
+  <div class="table-responsive">
+    <table class="tablex" id="histTable">
+      <thead><tr>
+        <th>Date</th><th>Type</th><th>Category</th><th>Note</th>
+        <th class="text-end">Amount</th><th class="text-end">Actions</th>
+      </tr></thead>
+      <tbody id="histBody"></tbody>
+    </table>
+  </div>
+  <div id="histEmpty" class="empty-note d-none">No records match your filters.</div>
+  <div class="d-flex justify-content-between align-items-center mt-2 flex-wrap gap-2">
+    <small class="text-secondary" id="histCount"></small>
+    <button class="btn btn-outline-line btn-sm" onclick="loadSampleData()"><i class="bi bi-stars"></i> Load Kabir's sample data</button>
+  </div>
+</div>
+
+<p class="footnote">MoneyWise · IAIB 2026 · Sample data only — everything is stored privately in your own browser.</p>
+</main>
+
+<!-- ======================= ADD/EDIT OFFCANVAS ======================= -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="entryPanel" style="max-width:420px">
+  <div class="offcanvas-header border-bottom">
+    <h5 class="offcanvas-title" id="panelTitle"><i class="bi bi-plus-circle"></i> Add entry</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body">
+    <form id="entryForm" novalidate onsubmit="return submitEntry(event)">
+      <input type="hidden" id="editId">
+      <div class="mb-3">
+        <label class="form-label" for="fDate">Date *</label>
+        <input type="date" id="fDate" class="form-control" required>
+        <div class="invalid-feedback d-block small" id="errDate"></div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Money in / out *</label>
+        <div class="radio-money">
+          <input type="radio" name="fType" id="fTypeIn" value="in" checked>
+          <label for="fTypeIn"><i class="bi bi-arrow-down-left"></i> Received</label>
+          <input type="radio" name="fType" id="fTypeOut" value="out">
+          <label for="fTypeOut"><i class="bi bi-arrow-up-right"></i> Spent</label>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="fCategory">Category *</label>
+        <select id="fCategory" class="form-select" required></select>
+        <div class="cat-chips" id="catChips"></div>
+        <div class="invalid-feedback d-block small" id="errCat"></div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="fAmount">Amount (₹) *</label>
+        <div class="input-group">
+          <span class="input-group-text">₹</span>
+          <input type="number" id="fAmount" class="form-control" min="0.01" step="0.01" placeholder="e.g. 150">
+        </div>
+        <div class="invalid-feedback d-block small" id="errAmt"></div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="fNote">Note (optional)</label>
+        <input type="text" id="fNote" class="form-control" maxlength="80" placeholder="e.g. samosa after school">
+      </div>
+      <div id="formMsg" class="mb-2"></div>
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-green flex-grow-1"><i class="bi bi-check2-circle"></i> Save entry</button>
+        <button type="button" class="btn btn-outline-line" data-bs-dismiss="offcanvas">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ======================= MONEY COACH MODAL ======================= -->
+<div class="modal fade" id="coachModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"><i class="bi bi-robot"></i> Money Coach</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="coachBody"></div>
+      <div class="modal-footer"><button class="btn btn-outline-line" data-bs-dismiss="modal">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastBox"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+/* ================================================================
+   MoneyWise — all logic runs in the browser; data lives in
+   localStorage. No server, no account, no login.
+   ================================================================ */
+"use strict";
+
+/* ---------------- constants & helpers ---------------- */
+const LS_ENTRIES = "mw_entries_v1", LS_GOAL = "mw_goal_v1",
+      LS_BUDGET  = "mw_budget_v1", LS_SEEN  = "mw_seen_v1";
+
+const CATS = [
+  {name:"Pocket money", icon:"🎁"},
+  {name:"Food & snacks", icon:"😋"},
+  {name:"Travel", icon:"🚌"},
+  {name:"Books", icon:"📚"},
+  {name:"Entertainment", icon:"🎮"},
+  {name:"Stationery", icon:"✏️"},
+  {name:"Savings deposit", icon:"🏦"},
+  {name:"Other", icon:"🧾"}
+];
+const CAT_COLORS = ["#2dd4a7","#ff6b81","#38bdf8","#a78bfa","#fbbf24","#f472b6","#34d399","#94a3b8"];
+
+const fmt = n => {
+  const v = Math.round(n*100)/100;
+  return "₹" + (Number.isInteger(v) ? v.toLocaleString("en-IN")
+                                      : v.toLocaleString("en-IN",{minimumFractionDigits:2, maximumFractionDigits:2}));
+};
+const todayStr = () => {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+};
+const parseDate = s => { const [y,m,dd] = s.split("-").map(Number); return new Date(y, m-1, dd); };
+const daysBetween = (a,b) => Math.round((parseDate(b) - parseDate(a)) / 86400000);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------------- storage layer ---------------- */
+let db = { entries: [] };   // {id, date, type:'in'|'out', category, amount, note}
+let goal = null;            // {amount, date}
+let budgets = {};           // {"2026-12": 800}
+
+function loadAll(){
+  try { db.entries = JSON.parse(localStorage.getItem(LS_ENTRIES)) || []; }
+  catch(e){ db.entries = []; }
+  try { goal = JSON.parse(localStorage.getItem(LS_GOAL)); } catch(e){ goal = null; }
+  try { budgets = JSON.parse(localStorage.getItem(LS_BUDGET)) || {}; } catch(e){ budgets = {}; }
+  if(!Array.isArray(db.entries)) db.entries = [];
+}
+const saveEntries = () => localStorage.setItem(LS_ENTRIES, JSON.stringify(db.entries));
+const saveGoalLS  = () => goal ? localStorage.setItem(LS_GOAL, JSON.stringify(goal))
+                               : localStorage.removeItem(LS_GOAL);
+const saveBudgetLS = () => localStorage.setItem(LS_BUDGET, JSON.stringify(budgets));
+
+/* ---------------- form: open / validate / submit (F1) ---------------- */
+const CATEGORY_NAMES = CATS.map(c => c.name);
+
+function fillCategorySelects(){
+  const opts = CATEGORY_NAMES.map(c => `<option value="${c}">${c}</option>`).join("");
+  document.getElementById("fCategory").innerHTML = opts;
+  document.getElementById("catChips").innerHTML = CATEGORY_NAMES.map(c =>
+    `<span class="cat-chip" onclick="pickCat('${c.replace(/'/g,"\\'")}')">${c}</span>`).join("");
+  const fc = document.getElementById("fCat");
+  fc.innerHTML = `<option value="">All categories</option>` + opts;
+}
+function pickCat(name){
+  document.getElementById("fCategory").value = name;
+  document.querySelectorAll(".cat-chip").forEach(el => el.classList.toggle("active", el.textContent === name));
+}
+function openEntryForm(id){
+  document.getElementById("panelTitle").innerHTML = id
+    ? `<i class="bi bi-pencil"></i> Edit entry` : `<i class="bi bi-plus-circle"></i> Add entry`;
+  document.getElementById("entryForm").reset();
+  document.getElementById("editId").value = id || "";
+  document.getElementById("fDate").value = todayStr();
+  document.getElementById("fTypeIn").checked = !id;
+  document.getElementById("fTypeOut").checked = !!id;
+  document.querySelectorAll(".cat-chip").forEach(el => el.classList.remove("active"));
+  ["errDate","errCat","errAmt"].forEach(i => document.getElementById(i).textContent = "");
+  document.getElementById("formMsg").innerHTML = "";
+  if(id){
+    const e = db.entries.find(x => x.id === id);
+    if(e){
+      document.getElementById("fDate").value = e.date;
+      (e.type === "in" ? document.getElementById("fTypeIn") : document.getElementById("fTypeOut")).checked = true;
+      pickCat(e.category);
+      document.getElementById("fAmount").value = e.amount;
+      document.getElementById("fNote").value = e.note || "";
+    }
+  }
+  new bootstrap.Offcanvas(document.getElementById("entryPanel")).show();
+}
+
+/* --- validation: rejects blanks, non-positive amounts, bad dates --- */
+function validateEntry(date, type, category, amount){
+  const errs = {};
+  if(!date)                       errs.date = "Please pick a date (a real one — e.g. 31 Feb does not exist).";
+  else if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) errs.date = "Date must be a real calendar date.";
+  else {
+    const d = parseDate(date);
+    if(isNaN(d) || d.getDate() != +date.slice(8)) errs.date = "That date does not exist in the calendar.";
+    else if(date > todayStr())    errs.date = "Date cannot be in the future.";
+    else if(date < "2000-01-01")  errs.date = "Date is too far in the past.";
+  }
+  if(type !== "in" && type !== "out") errs.type = "Choose received or spent.";
+  if(!category || !CATEGORY_NAMES.includes(category)) errs.category = "Please choose a category.";
+  const a = Number(amount);
+  if(amount === "" || amount === null || isNaN(a)) errs.amount = "Amount is required and must be a number.";
+  else if(a <= 0)                   errs.amount = "Amount must be greater than zero.";
+  else if(a > 10000000)             errs.amount = "Amount looks unrealistically large.";
+  else if(Math.round(a*100) !== a*100) errs.amount = "Max 2 decimal places (paise).";
+  return errs;
+}
+
+function submitEntry(ev){
+  ev.preventDefault();
+  const date     = document.getElementById("fDate").value.trim();
+  const type     = document.querySelector('input[name="fType"]:checked')?.value;
+  const category = document.getElementById("fCategory").value;
+  const amount   = document.getElementById("fAmount").value.trim();
+  const note     = document.getElementById("fNote").value.trim();
+
+  ["errDate","errCat","errAmt"].forEach(i => document.getElementById(i).textContent = "");
+  const errs = validateEntry(date, type, category, amount);
+  document.getElementById("errDate").textContent = errs.date || "";
+  document.getElementById("errCat").textContent  = errs.category || "";
+  document.getElementById("errAmt").textContent  = errs.amount || "";
+  const ok = !errs.date && !errs.category && !errs.amount && !errs.type;
+  const msg = document.getElementById("formMsg");
+
+  if(!ok){
+    msg.innerHTML = `<div class="alertx a-bad"><i class="bi bi-exclamation-triangle"></i>
+      <span><span class="t">Please fix the highlighted fields</span>${errs.type ? " " + esc(errs.type) : ""}</span></div>`;
+    return false;
+  }
+  const id = document.getElementById("editId").value;
+  if(id){
+    const e = db.entries.find(x => x.id === id);
+    Object.assign(e, {date, type, category, amount: Number(amount), note});
+    saveEntries(); renderAll(); toast("Entry updated", "Your dashboard has been recalculated.");
+  } else {
+    db.entries.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+                     date, type, category, amount: Number(amount), note});
+    saveEntries(); renderAll(); toast("Entry added", fmt(Number(amount)) + " recorded.");
+  }
+  bootstrap.Offcanvas.getInstance(document.getElementById("entryPanel")).hide();
+  return false;
+}
+
+/* ---------------- edit & delete (F3) ---------------- */
+function deleteEntry(id){
+  const e = db.entries.find(x => x.id === id);
+  if(!e) return;
+  if(!confirm(`Delete this ${e.type === "in" ? "received" : "spent"} record of ${fmt(e.amount)} (${e.category}, ${e.date})?`)) return;
+  db.entries = db.entries.filter(x => x.id !== id);
+  saveEntries(); renderAll(); toast("Entry deleted", "Totals, charts and alerts were updated.");
+}
+function editEntry(id){ openEntryForm(id); }
+/* ---------------- goal (F5) ---------------- */
+function saveGoal(){
+  const amt  = document.getElementById("goalAmt").value.trim();
+  const date = document.getElementById("goalDate").value;
+  const errs = [];
+  const a = Number(amt);
+  if(amt === "" || isNaN(a) || a <= 0) errs.push("Target amount must be a positive number.");
+  else if(a > 10000000) errs.push("Target amount looks unrealistically large.");
+  if(!date) errs.push("Please pick a target date.");
+  else if(date <= todayStr()) errs.push("Target date must be in the future.");
+  if(errs.length){
+    toast("Goal not saved", errs[0], "warn"); return;
+  }
+  goal = {amount: a, date};
+  saveGoalLS(); renderAll(); toast("Goal saved", `Save ${fmt(a)} by ${date}. You can do this!`);
+}
+function clearGoal(){
+  if(!goal) return;
+  if(!confirm("Remove your savings goal?")) return;
+  goal = null; saveGoalLS(); renderAll(); toast("Goal cleared", "Set a new goal any time.");
+}
+
+/* ---------------- derived numbers ---------------- */
+function totals(list){
+  let tin = 0, tout = 0;
+  list.forEach(e => e.type === "in" ? tin += e.amount : tout += e.amount);
+  return {tin, tout, bal: tin - tout};
+}
+function catTotals(list){
+  const m = {};
+  list.filter(e => e.type === "out").forEach(e => m[e.category] = (m[e.category] || 0) + e.amount);
+  return Object.entries(m).sort((a,b) => b[1] - a[1]);
+}
+
+/* savings = money received minus money spent, floored at 0 */
+const savedSoFar = () => Math.max(0, totals(db.entries).bal);
+
+/* ---------------- render: stats + goal ---------------- */
+let catChart = null, weekChart = null;
+
+function renderStats(){
+  const t = totals(db.entries);
+  document.getElementById("statIn").textContent  = fmt(t.tin);
+  document.getElementById("statOut").textContent = fmt(t.tout);
+  document.getElementById("statBal").textContent = fmt(t.bal);
+  document.getElementById("statSaved").textContent = fmt(savedSoFar());
+  document.getElementById("statBal").className = "big " + (t.bal >= 0 ? "t-blue" : "t-red");
+}
+
+function renderGoal(){
+  const box = document.getElementById("goalView");
+  if(!goal){
+    box.innerHTML = `<div class="alertx a-tip"><i class="bi bi-info-circle"></i>
+      <span><span class="t">No goal set yet</span>Try Kabir's example: save ₹2,000 for headphones by 31 January.</span></div>`;
+    return;
+  }
+  const saved = savedSoFar(), need = Math.max(0, goal.amount - saved);
+  const pct = Math.min(100, goal.amount ? (saved / goal.amount) * 100 : 0);
+  const daysLeft = daysBetween(todayStr(), goal.date);
+  const perDay = daysLeft > 0 ? need / daysLeft : need;
+
+  let plan = "";
+  if(need === 0){
+    plan = `<div class="alertx a-good mt-2"><i class="bi bi-trophy"></i>
+      <span><span class="t">Goal reached! 🎉</span>You have saved ${fmt(saved)} of ${fmt(goal.amount)}.
+      Anything extra is a head start on your next goal.</span></div>`;
+  } else if(daysLeft < 0){
+    plan = `<div class="alertx a-bad mt-2"><i class="bi bi-x-octagon"></i>
+      <span><span class="t">Deadline passed</span>The target date was ${goal.date}. Set a new date to keep going.</span></div>`;
+  } else if(daysLeft === 0){
+    plan = `<div class="alertx a-warn mt-2"><i class="bi bi-alarm"></i>
+      <span><span class="t">Last day!</span>Save ${fmt(need)} today to hit your goal.</span></div>`;
+  } else {
+    plan = `<div class="alertx a-tip mt-2"><i class="bi bi-calculator"></i>
+      <span><span class="t">Daily plan</span>Save ${fmt(perDay)} a day for the next ${daysLeft} day${daysLeft===1?"":"s"} to reach ${fmt(goal.amount)} by ${goal.date}.</span></div>`;
+  }
+
+  box.innerHTML = `
+    <div class="d-flex justify-content-between align-items-baseline flex-wrap gap-1">
+      <div><span class="fw-bold" style="font-size:1.15rem">${fmt(saved)}</span> <span class="text-secondary">of ${fmt(goal.amount)}</span></div>
+      <span class="badge rounded-pill" style="background:rgba(251,191,36,.18);color:var(--amber)">${pct.toFixed(0)}% · ${daysLeft>=0?daysLeft+" days left":"overdue"}</span>
+    </div>
+    <div class="progress mt-2" role="progressbar" aria-valuenow="${pct.toFixed(0)}" aria-valuemin="0" aria-valuemax="100">
+      <div class="progress-bar" style="width:${pct}%;background:linear-gradient(90deg,var(--green),var(--cyan))"></div>
+    </div>
+    <small class="text-secondary">Still needed: <b>${fmt(need)}</b> · Target date: <b>${goal.date}</b></small>
+    ${plan}`;
+}
+
+/* ---------------- charts (F5) ---------------- */
+Chart.defaults.color = "#93a0bd";
+Chart.defaults.font.family = "'Segoe UI',system-ui,sans-serif";
+
+function renderCharts(){
+  /* pie: spending by category */
+  const cats = catTotals(db.entries);
+  const legend = document.getElementById("catLegend");
+  if(catChart) catChart.destroy();
+  if(!cats.length){
+    document.getElementById("catChart").style.display = "none";
+    legend.innerHTML = `<div class="empty-note">No expenses yet — add your first entry to see the breakdown.</div>`;
+  } else {
+    document.getElementById("catChart").style.display = "";
+    const colr = n => CAT_COLORS[CATEGORY_NAMES.indexOf(n) % CAT_COLORS.length] || "#94a3b8";
+    catChart = new Chart(document.getElementById("catChart"), {
+      type: "doughnut",
+      data: { labels: cats.map(c => c[0]),
+        datasets: [{data: cats.map(c => c[1]),
+                    backgroundColor: cats.map(c => colr(c[0])),
+                    borderColor: "#171f35", borderWidth: 2}]},
+      options: {cutout: "58%", plugins:{legend:{display:false},
+        tooltip:{callbacks:{label: c => ` ${c.label}: ${fmt(c.parsed)}`}}}}
+    });
+    const totalOut = cats.reduce((s,c) => s + c[1], 0);
+    legend.innerHTML = cats.map(c =>
+      `<div class="d-flex justify-content-between"><span><span class="legend-dot" style="background:${colr(c[0])}"></span>${c[0]}</span>
+       <span class="text-secondary">${fmt(c[1])} · ${(c[1]/totalOut*100).toFixed(0)}%</span></div>`).join("");
+  }
+
+  /* bars: last 7 days in vs out */
+  const days = [];
+  for(let i = 6; i >= 0; i--){
+    const d = new Date(); d.setDate(d.getDate() - i);
+    days.push(d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"));
+  }
+  const sumDay = (dt, ty) => db.entries.filter(e => e.date === dt && e.type === ty).reduce((s,e) => s + e.amount, 0);
+  if(weekChart) weekChart.destroy();
+  weekChart = new Chart(document.getElementById("weekChart"), {
+    type: "bar",
+    data: { labels: days.map(d => parseDate(d).toLocaleDateString("en-IN",{weekday:"short"})),
+      datasets: [
+        {label:"In", data: days.map(d => sumDay(d,"in")),  backgroundColor:"#2dd4a7", borderRadius:5},
+        {label:"Out",data: days.map(d => sumDay(d,"out")), backgroundColor:"#ff6b81", borderRadius:5}]},
+    options: {maintainAspectRatio:false, plugins:{legend:{position:"bottom", labels:{boxWidth:10}},
+      tooltip:{callbacks:{label: c => ` ${c.dataset.label}: ${fmt(c.parsed.y)}`}}},
+      scales:{x:{grid:{display:false}}, y:{beginAtZero:true, ticks:{callback:v => "₹"+v}}}}
+  });
+  document.querySelector("#weekChart").parentNode.style.height = "240px";
+}
+/* ---------------- smart alerts (F6) ---------------- */
+function buildAlerts(){
+  const A = [];
+  const t = totals(db.entries);
+  const cats = catTotals(db.entries);
+
+  /* 1. dated alert — daily savings needed (uses dates) */
+  if(goal){
+    const saved = savedSoFar(), need = Math.max(0, goal.amount - saved);
+    const daysLeft = daysBetween(todayStr(), goal.date);
+    if(need === 0){
+      A.push(["good","bi-trophy","Goal reached 🎉",
+        `You have saved ${fmt(saved)} of your ${fmt(goal.amount)} target. Well done!`]);
+    } else if(daysLeft < 0){
+      A.push(["bad","bi-x-octagon","Deadline passed",
+        `Your goal date (${goal.date}) has passed with ${fmt(need)} still to save. Extend the date or set a smaller target.`]);
+    } else {
+      A.push([daysLeft <= 7 ? "warn" : "tip", "bi-calculator", "Save " + fmt(need / daysLeft) + " a day",
+        `Save ${fmt(need / daysLeft)} a day to reach your goal in ${daysLeft} day${daysLeft===1?"":"s"} (${fmt(need)} more by ${goal.date}).`]);
+    }
+  }
+
+  /* 2. category share — "Snacks are 45% of your spending" */
+  if(cats.length){
+    const totalOut = cats.reduce((s,c) => s + c[1], 0);
+    const top = cats[0];
+    const share = top[1] / totalOut * 100;
+    if(share >= 40){
+      A.push(["warn","bi-exclamation-triangle",`${top[0]} = ${share.toFixed(0)}% of your spending`,
+        `${top[0]} accounts for ${fmt(top[1])} of ${fmt(totalOut)} spent. Cutting it by a quarter would free ${fmt(top[1]/4)}.`]);
+    } else {
+      A.push(["tip","bi-pie-chart",`${top[0]} is your biggest category`,
+        `${top[0]} makes up ${share.toFixed(0)}% of spending (${fmt(top[1])} of ${fmt(totalOut)}).`]);
+    }
+  }
+
+  /* 3. inactive period — no entries in the last 7 days */
+  if(db.entries.length){
+    const weekAgo = new Date(); weekAgo.setDate(weekAgo.getDate() - 6);
+    const wa = weekAgo.getFullYear() + "-" + String(weekAgo.getMonth()+1).padStart(2,"0") + "-" + String(weekAgo.getDate()).padStart(2,"0");
+    const recent = db.entries.filter(e => e.date >= wa);
+    if(recent.length === 0){
+      const last = db.entries.slice().sort((a,b) => b.date.localeCompare(a.date))[0];
+      const gap = daysBetween(last.date, todayStr());
+      A.push(["warn","bi-hourglass-split","No entries this week",
+        `Your last entry was ${gap} day${gap===1?"":"s"} ago (${fmt(last.amount)} · ${last.category}). Log today's money so your dashboard stays accurate.`]);
+    }
+  } else {
+    A.push(["tip","bi-stars","Welcome to MoneyWise!",
+      `Add your first entry, or tap "Load Kabir's sample data" below the history table to explore with example records.`]);
+  }
+
+  /* 4. overspending guard */
+  if(t.bal < 0){
+    A.push(["bad","bi-exclamation-octagon","You have spent more than you received",
+      `Your balance is ${fmt(t.bal)}. Review your recent expenses before spending more.`]);
+  }
+
+  /* 5. monthly budget status */
+  const mk = new Date().getFullYear() + "-" + String(new Date().getMonth()+1).padStart(2,"0");
+  if(budgets[mk]){
+    const spent = db.entries.filter(e => e.type === "out" && e.date.slice(0,7) === mk).reduce((s,e) => s + e.amount, 0);
+    const b = budgets[mk], left = b - spent;
+    if(left < 0) A.push(["bad","bi-cash-coin","Monthly budget crossed",
+      `You are ${fmt(-left)} over your ${fmt(b)} budget for this month.`]);
+    else if(left < b * 0.15) A.push(["warn","bi-cash-coin","Budget almost used up",
+      `Only ${fmt(left)} left of your ${fmt(b)} budget for this month.`]);
+  }
+
+  document.getElementById("alertsBox").innerHTML = A.slice(0,5).map(([cls,ic,t1,t2]) =>
+    `<div class="alertx a-${cls}"><i class="bi ${ic}"></i><span><span class="t">${t1}</span>${t2}</span></div>`).join("");
+}
+
+/* ---------------- history + filters (F2, F4) ---------------- */
+function currentFilters(){
+  return {
+    q:   document.getElementById("fSearch").value.trim().toLowerCase(),
+    cat: document.getElementById("fCat").value,
+    from:document.getElementById("fFrom").value,
+    to:  document.getElementById("fTo").value
+  };
+}
+function filteredEntries(){
+  const f = currentFilters();
+  const ty = document.getElementById("histBody").dataset.type || "";
+  return db.entries
+    .filter(e => (!ty || e.type === ty)
+              && (!f.cat || e.category === f.cat)
+              && (!f.from || e.date >= f.from)
+              && (!f.to   || e.date <= f.to)
+              && (!f.q || (e.note||"").toLowerCase().includes(f.q) || e.category.toLowerCase().includes(f.q)))
+    .sort((a,b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+}
+function renderHistory(){
+  const list = filteredEntries();
+  const body = document.getElementById("histBody");
+  document.getElementById("histEmpty").classList.toggle("d-none", list.length > 0);
+  body.innerHTML = list.map(e => {
+    const icon = (CATS.find(c => c.name === e.category) || {}).icon || "🧾";
+    const d = parseDate(e.date);
+    const nice = d.toLocaleDateString("en-IN", {day:"numeric", month:"short", year:"numeric"});
+    return `<tr>
+      <td class="row-date">${nice}</td>
+      <td><span class="pill ${e.type==="in"?"pill-in":"pill-out"}">
+        <i class="bi bi-arrow-${e.type==="in"?"down-left":"up-right"}"></i> ${e.type==="in"?"Received":"Spent"}</span></td>
+      <td>${icon} ${esc(e.category)}</td>
+      <td class="note-cell" title="${esc(e.note||"")}">${e.note ? esc(e.note) : '<span class="text-secondary">—</span>'}</td>
+      <td class="text-end row-amount ${e.type==="in"?"t-green":"t-red"}">${e.type==="in"?"+":"−"}${fmt(e.amount)}</td>
+      <td class="text-end row-actions">
+        <button class="act-btn" onclick="editEntry('${e.id}')" title="Edit" aria-label="Edit"><i class="bi bi-pencil"></i></button>
+        <button class="act-btn del" onclick="deleteEntry('${e.id}')" title="Delete" aria-label="Delete"><i class="bi bi-trash"></i></button>
+      </td></tr>`;
+  }).join("");
+  document.getElementById("histCount").textContent =
+    `${list.length} record${list.length===1?"":"s"} shown · ${db.entries.length} total saved in this browser`;
+}
+function resetFilters(){
+  ["fSearch","fCat","fFrom","fTo"].forEach(id => document.getElementById(id).value = "");
+  document.querySelectorAll(".fchip").forEach(c => c.classList.remove("active"));
+  renderHistory();
+}
+function quickFilter(kind, el){
+  document.querySelectorAll(".fchip").forEach(c => c.classList.remove("active"));
+  el.classList.add("active");
+  const t = new Date();
+  const iso = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  if(kind === "all"){ resetFilters(); return; }
+  if(kind === "week"){
+    const from = new Date(); from.setDate(from.getDate() - 6);
+    document.getElementById("fFrom").value = iso(from);
+    document.getElementById("fTo").value = iso(t);
+  } else if(kind === "month"){
+    document.getElementById("fFrom").value = iso(new Date(t.getFullYear(), t.getMonth(), 1));
+    document.getElementById("fTo").value = iso(t);
+  } else if(kind === "in" || kind === "out"){
+    document.getElementById("fFrom").value = ""; document.getElementById("fTo").value = "";
+    document.getElementById("histBody").dataset.type = kind;
+  }
+  renderHistory();
+}
+
+/* ---------------- bonus: no-spend streak, badges, budget ---------------- */
+function noSpendStreak(){
+  /* consecutive days, ending today or yesterday, with no expense records */
+  const spendDays = new Set(db.entries.filter(e => e.type === "out").map(e => e.date));
+  const iso = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  let streak = 0, d = new Date();
+  if(!spendDays.has(iso(d))) { /* today is spend-free so far */ }
+  else d.setDate(d.getDate() - 1); /* a spend today breaks the streak only after it exists */
+  while(!spendDays.has(iso(d))){ streak++; d.setDate(d.getDate() - 1); if(streak > 3650) break; }
+  return streak;
+}
+function earnedBadges(){
+  const t = totals(db.entries), cats = catTotals(db.entries);
+  const streak = noSpendStreak();
+  const outCount = db.entries.filter(e => e.type === "out").length;
+  const mk = new Date().getFullYear() + "-" + String(new Date().getMonth()+1).padStart(2,"0");
+  const monthSpend = db.entries.filter(e => e.type === "out" && e.date.slice(0,7) === mk).reduce((s,e) => s + e.amount, 0);
+  return {
+    "first-log":   db.entries.length >= 1,
+    "five-logs":   db.entries.length >= 5,
+    "ten-logs":    db.entries.length >= 10,
+    "on-a-roll":   streak >= 3,
+    "week-clean":  streak >= 7,
+    "half-way":    goal && savedSoFar() >= goal.amount / 2,
+    "goal-star":   goal && savedSoFar() >= goal.amount,
+    "tracker":     outCount >= 8,
+    "budget-hero": budgets[mk] && monthSpend <= budgets[mk] && monthSpend > 0
+  };
+}
+function renderBadges(){
+  const defs = {
+    "first-log":  ["🌱","First step","Log your first entry"],
+    "five-logs":  ["📝","Getting consistent","5 entries recorded"],
+    "ten-logs":   ["📚","Money diarist","10 entries recorded"],
+    "on-a-roll":  ["🔥","3-day no-spend streak","3 days with no expenses"],
+    "week-clean": ["🏅","Full week no-spend","7 days with no expenses"],
+    "half-way":   ["🌗","Halfway to goal","50% of your savings target"],
+    "goal-star":  ["⭐","Goal achieved","Reached your savings goal"],
+    "tracker":    ["🔍","Category tracker","Logged 8+ expenses"],
+    "budget-hero":["🛡️","Budget hero","Stayed within budget this month"]
+  };
+  const earned = earnedBadges();
+  document.getElementById("badgesBox").innerHTML = Object.entries(defs).map(([k,[em,nm,ds]]) =>
+    `<div class="badge-tile ${earned[k] ? "earned" : ""}" title="${ds}">
+       <div class="em">${em}</div><div class="nm">${nm}</div><div class="ds">${ds}</div></div>`).join("");
+  const s = noSpendStreak();
+  document.getElementById("streakBox").innerHTML =
+    `<div class="alertx ${s >= 3 ? "a-good" : "a-tip"}"><i class="bi bi-fire"></i>
+      <span><span class="t">No-spend streak: ${s} day${s===1?"":"s"}</span>
+      ${s >= 3 ? "Great discipline — keep it going!" : "Every day without an expense extends your streak."}</span></div>`;
+}
+function saveBudget(){
+  const v = document.getElementById("budgetIn").value.trim();
+  const n = Number(v);
+  if(v === "" || isNaN(n) || n <= 0){ toast("Budget not saved", "Enter a positive amount.", "warn"); return; }
+  const mk = new Date().getFullYear() + "-" + String(new Date().getMonth()+1).padStart(2,"0");
+  budgets[mk] = n; saveBudgetLS(); renderAll();
+  toast("Budget set", `Spending cap for this month is ${fmt(n)}.`);
+}
+function renderBudget(){
+  const now = new Date();
+  const mk = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0");
+  document.getElementById("budgetMonth").textContent =
+    now.toLocaleDateString("en-IN", {month:"long", year:"numeric"});
+  const box = document.getElementById("budgetView");
+  const b = budgets[mk];
+  if(!b){
+    box.innerHTML = `<div class="alertx a-tip"><i class="bi bi-info-circle"></i>
+      <span><span class="t">No budget set</span>Setting a monthly cap helps you spot overspending early.</span></div>`;
+    return;
+  }
+  const spent = db.entries.filter(e => e.type === "out" && e.date.slice(0,7) === mk).reduce((s,e) => s + e.amount, 0);
+  const pct = Math.min(100, spent / b * 100), left = b - spent;
+  box.innerHTML = `
+    <div class="d-flex justify-content-between flex-wrap gap-1">
+      <span>Spent this month: <b>${fmt(spent)}</b> of ${fmt(b)}</span>
+      <span class="${left >= 0 ? "t-green" : "t-red"} fw-bold">${left >= 0 ? fmt(left) + " left" : fmt(-left) + " over"}</span>
+    </div>
+    <div class="progress mt-2"><div class="progress-bar" role="progressbar"
+      style="width:${pct}%;background:${left >= 0 ? (pct > 85 ? "var(--amber)" : "var(--green)") : "var(--red)"}"></div></div>`;
+}
+
+/* ---------------- bonus: money coach (rule-based, offline) ---------------- */
+function coachTips(){
+  const tips = [];
+  const t = totals(db.entries), cats = catTotals(db.entries);
+  if(!db.entries.length){
+    return ["👋 <b>Welcome!</b> Add your pocket money and a couple of expenses, then check back — I'll have personalised advice."];
+  }
+  const mk = new Date().getFullYear() + "-" + String(new Date().getMonth()+1).padStart(2,"0");
+  const monthOut = db.entries.filter(e => e.type === "out" && e.date.slice(0,7) === mk).reduce((s,e) => s + e.amount, 0);
+  const daysInMonth = new Date(new Date().getFullYear(), new Date().getMonth()+1, 0).getDate();
+  const dayOfMonth = new Date().getDate();
+  const pace = (monthOut / Math.max(1, dayOfMonth)) * daysInMonth;
+
+  if(cats.length){
+    const top = cats[0], tot = cats.reduce((s,c) => s + c[1], 0), share = top[1]/tot*100;
+    if(share >= 40) tips.push(`🍽️ <b>${top[0]} is ${share.toFixed(0)}% of your spending</b> (${fmt(top[1])} of ${fmt(tot)}). Try the "half-now" rule: next time you want a snack, wait 30 minutes and see if you still want it — most of the time you won't.`);
+    else tips.push(`👀 Your spending is nicely spread out; the biggest category is <b>${top[0]}</b> at ${share.toFixed(0)}%. Keep logging daily so this stays accurate.`);
+  }
+  if(t.tin > 0){
+    const saveRate = (t.bal / t.tin) * 100;
+    if(saveRate >= 30) tips.push(`💚 You keep <b>${saveRate.toFixed(0)}% of everything you receive</b> — a great habit. Adults aim for 20%; you're beating them.`);
+    else if(saveRate >= 0) tips.push(`🪙 You keep <b>${saveRate.toFixed(0)}%</b> of what you receive. Try the <b>50/30/20 idea</b>: keep 50% for needs, 30% for fun, and save 20% automatically as soon as you get money.`);
+    else tips.push(`⚠️ You've spent more than you received. Pause non-essential spending for a few days and rebuild your balance first.`);
+  }
+  if(goal){
+    const need = Math.max(0, goal.amount - savedSoFar());
+    const daysLeft = daysBetween(todayStr(), goal.date);
+    if(need === 0) tips.push(`🏆 <b>Goal smashed!</b> You've saved ${fmt(goal.amount)}. Time for headphones — or set a bigger goal.`);
+    else if(daysLeft > 0){
+      const pd = need / daysLeft;
+      const snack = cats.find(c => c[0] === "Food & snacks");
+      if(snack && snack[1] > 0){
+        const cut = Math.min(snack[1], need);
+        tips.push(`🎯 You need <b>${fmt(pd)}/day</b> for ${daysLeft} days. Skipping a ${fmt(Math.max(5, Math.ceil(pd/5)*5))} snack every other day would cover most of it.`);
+      } else tips.push(`🎯 You need <b>${fmt(pd)}/day</b> for ${daysLeft} days to reach ${fmt(goal.amount)}. Set the money aside the moment you receive it.`);
+    }
+  }
+  if(budgets[mk]){
+    const b = budgets[mk], left = b - monthOut;
+    if(left < 0) tips.push(`📉 You're ${fmt(-left)} over this month's budget. Check your history for one expense you could skip next week.`);
+    else tips.push(`📈 ${fmt(left)} left in this month's budget. At your pace you're on track for about ${fmt(pace)} this month.`);
+  } else if(monthOut > 0){
+    tips.push(`📊 This month you've spent ${fmt(monthOut)}. Setting a budget (even ${fmt(Math.ceil(monthOut/daysInMonth)*daysInMonth)}) would show overspending early.`);
+  }
+  return tips.slice(0, 5);
+}
+function openCoach(){
+  document.getElementById("coachBody").innerHTML =
+    coachTips().map(t => `<p class="mb-2">${t}</p>`).join("");
+  new bootstrap.Modal(document.getElementById("coachModal")).show();
+}
+
+/* ---------------- sample data (fictional, per competition rules) ---------------- */
+function loadSampleData(){
+  if(!confirm("Replace current records with Kabir's sample data (fictional)? This clears existing entries.")) return;
+  const t = new Date(), iso = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  const off = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
+  const mk = (date, type, category, amount, note) => ({id: "s" + Math.random().toString(36).slice(2,8), date, type, category, amount, note});
+  db.entries = [
+    mk(off(13),"in","Pocket money",500,"Monthly pocket money"),
+    mk(off(12),"out","Food & snacks",60,"Samosa + juice after school"),
+    mk(off(11),"out","Travel",40,"Bus pass top-up"),
+    mk(off(9),"out","Entertainment",100,"Movie ticket"),
+    mk(off(8),"in","Pocket money",100,"Grandparents' gift"),
+    mk(off(7),"out","Food & snacks",45,"Canteen lunch"),
+    mk(off(6),"out","Books",150,"Comic book"),
+    mk(off(5),"out","Food & snacks",60,"Ice cream with friends"),
+    mk(off(3),"in","Pocket money",200,"Weekly allowance"),
+    mk(off(2),"out","Food & snacks",60,"Pizza slice with friends"),
+    mk(off(1),"out","Travel",35,"Auto to tuition"),
+    mk(off(0),"out","Food & snacks",50,"Chips + cold drink"),
+    mk(off(0),"out","Stationery",25,"Pens and notebook")
+  ];
+  const ny = new Date(); ny.setDate(ny.getDate() + 20);
+  goal = {amount: 2000, date: iso(ny)};
+  const monthKey = new Date().getFullYear() + "-" + String(new Date().getMonth()+1).padStart(2,"0");
+  budgets[monthKey] = budgets[monthKey] || 800;
+  saveEntries(); saveGoalLS(); saveBudgetLS();
+  document.getElementById("goalAmt").value = 2000;
+  document.getElementById("goalDate").value = goal.date;
+  renderAll();
+  toast("Sample data loaded", "Kabir's fictional records are ready to explore.");
+}
+
+/* ---------------- toast ---------------- */
+function toast(title, msg, kind){
+  const id = "t" + Math.random().toString(36).slice(2,7);
+  const bg = kind === "warn" ? "rgba(251,191,36,.15);color:#ffe1a1;border:1px solid rgba(251,191,36,.4)"
+                             : "rgba(45,212,167,.15);color:#b7f2e2;border:1px solid rgba(45,212,167,.4)";
+  document.getElementById("toastBox").insertAdjacentHTML("beforeend",
+    `<div class="toast" id="${id}" role="status" style="background:${bg}">
+       <div class="toast-body"><b>${esc(title)}</b><br><small>${esc(msg)}</small></div>
+     </div>`);
+  const el = document.getElementById(id);
+  const bs = new bootstrap.Toast(el, {delay: 3200}); bs.show();
+  el.addEventListener("hidden.bs.toast", () => el.remove());
+}
+
+/* ---------------- boot ---------------- */
+function renderAll(){
+  renderStats(); renderGoal(); renderCharts(); buildAlerts();
+  renderHistory(); renderBadges(); renderBudget();
+}
+(function init(){
+  loadAll();
+  fillCategorySelects();
+  if(goal){
+    document.getElementById("goalAmt").value = goal.amount;
+    document.getElementById("goalDate").value = goal.date;
+  }
+  const mk = new Date().getFullYear() + "-" + String(new Date().getMonth()+1).padStart(2,"0");
+  if(budgets[mk]) document.getElementById("budgetIn").value = budgets[mk];
+  /* default filter chip */
+  document.querySelector('.fchip').classList.add("active");
+  renderAll();
+  window.addEventListener("storage", e => { if(e.key === LS_ENTRIES){ loadAll(); renderAll(); } });
+})();
+</script>
+</body>
+</html>
